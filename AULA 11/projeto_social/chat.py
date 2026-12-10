@@ -10,41 +10,49 @@ def main(page: ft.Page):
 
     banco.criar_tabela()
 
-    campo_nome = ft.TextField(label="Seu nome", width=200)
-    campo_mensagem = ft.TextField(label="Digite sua mensagem", expand=True)
+    campo_nome = ft.TextField(label="Seu nome", width=200, color=ft.Colors.WHITE)
+    campo_mensagem = ft.TextField(label="Digite sua mensagem", expand=True, color=ft.Colors.WHITE)
     lista = ft.ListView(expand=True, spacing=8, auto_scroll=True)
 
     def mostrar_mensagem(texto):
         """Mostra um aviso na parte de baixo da janela."""
-        page.show_dialog(ft.SnackBar(ft.Text(texto)))
+        page.show_dialog(ft.SnackBar(ft.Text(texto, color=ft.Colors.BLACK)))
 
     def criar_balao(mensagem):
-        """Cria o balão de uma mensagem. As suas aparecem em azul e podem ser excluídas."""
+        """Cria o balão de uma mensagem. As suas ficam azuis e têm lixeira."""
         id_mensagem = mensagem["id"]
-        minha = mensagem["autor"] == campo_nome.value.strip()
 
         def excluir(e):
             banco.excluir_mensagem(id_mensagem)
             avisar_todos()
 
-        if minha:
-            cor = ft.Colors.BLACK
-            botao_excluir = ft.IconButton(icon=ft.Icons.DELETE, icon_size=18, on_click=excluir)
+        if mensagem["autor"] == campo_nome.value.strip():
+            cor = ft.Colors.BLUE_100
+            lixeira = ft.IconButton(icon=ft.Icons.DELETE, icon_size=18, on_click=excluir)
         else:
-            cor = ft.Colors.WHITE
-            botao_excluir = ft.Container()
+            cor = ft.Colors.GREY_200
+            lixeira = ft.Container()
 
         balao = ft.Container(
             content=ft.Column([
-                ft.Text(mensagem["autor"] + "  " + mensagem["data_hora"], size=12, weight=ft.FontWeight.BOLD),
-                ft.Text(mensagem["texto"], size=15),
+                ft.Text(
+                    mensagem["autor"] + "  " + mensagem["data_hora"],
+                    size=12,
+                    weight=ft.FontWeight.BOLD,
+                    color=ft.Colors.BLACK,
+                ),
+                ft.Text(
+                    mensagem["texto"],
+                    size=15,
+                    color=ft.Colors.BLACK,
+                ),
             ], spacing=2),
             bgcolor=cor,
             padding=10,
             border_radius=10,
             expand=True,
         )
-        return ft.Row([balao, botao_excluir])
+        return ft.Row([balao, lixeira])
 
     def carregar_lista():
         """Busca as mensagens no banco e monta a conversa na tela."""
@@ -55,11 +63,13 @@ def main(page: ft.Page):
 
     def avisar_todos():
         """Avisa todas as janelas abertas para recarregar a conversa."""
-        page.pubsub.send_all("nova mensagem")
+        page.pubsub.send_all("atualizar")
 
     def ao_receber_aviso(aviso):
         """Recarrega a conversa quando chega um aviso de outra janela."""
         carregar_lista()
+
+    page.pubsub.subscribe(ao_receber_aviso)
 
     def enviar(e):
         """Valida os campos e grava a mensagem no banco."""
@@ -81,12 +91,11 @@ def main(page: ft.Page):
         """Recarrega a conversa pelo botão."""
         carregar_lista()
 
-    page.pubsub.subscribe(ao_receber_aviso)
     campo_mensagem.on_submit = enviar
 
     page.add(
         ft.Row([
-            ft.Text("Chat da Turma", size=26, weight=ft.FontWeight.BOLD, expand=True),
+            ft.Text("Chat da Turma", size=26, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE, expand=True),
             ft.IconButton(icon=ft.Icons.REFRESH, tooltip="Atualizar", on_click=atualizar),
         ]),
         campo_nome,
@@ -94,7 +103,7 @@ def main(page: ft.Page):
         lista,
         ft.Row([
             campo_mensagem,
-            ft.IconButton(icon=ft.Icons.SEND, icon_color=ft.Colors.BLACK, on_click=enviar),
+            ft.IconButton(icon=ft.Icons.SEND, icon_color=ft.Colors.WHITE, on_click=enviar),
         ]),
     )
     carregar_lista()
